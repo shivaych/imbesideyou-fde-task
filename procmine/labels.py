@@ -68,6 +68,24 @@ def b_prefix_of_note(text: str | None) -> str | None:
     return None
 
 
+# hr/payroll-items is shared by P1 (expense settlement) and P4 (payroll change); the OK
+# button there always carries a P4 batch id, so the row that was clicked decides.
+B_ROW_VOCAB = {
+    "P1": {"出張旅費", "消耗品費", "研修費", "交通費精算", "接待交際費"},
+    "P4": {"昇給", "扶養控除変更", "役職手当新設", "残業手当調整", "役職手当廃止", "住宅手当変更"},
+}
+
+
+def b_prefix_of_row(text: str | None) -> str | None:
+    if not text:
+        return None
+    t = text.strip()
+    for p, words in B_ROW_VOCAB.items():
+        if t in words:
+            return p
+    return None
+
+
 def b_label(prefix: str | None, portal: str | None, page: str | None) -> str:
     if prefix in B_PROCESS:
         return B_PROCESS[prefix][0]

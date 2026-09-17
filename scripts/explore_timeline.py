@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from procmine import DATASET_A  # noqa: E402
+from procmine import DATASET_A, DATASET_B  # noqa: E402
 from procmine.gt import load_gt  # noqa: E402
 from procmine.loader import (active_app, extracted_text, load_session, portal_page,  # noqa: E402
                              window_title)
@@ -60,11 +60,12 @@ def main() -> None:
     ap.add_argument("--from", dest="t0", type=float, default=0)
     ap.add_argument("--to", dest="t1", type=float, default=1e9)
     ap.add_argument("--keys", action="store_true", help="also show keystrokes (condensed)")
+    ap.add_argument("--dataset", default="a", choices=("a", "b"))
     a = ap.parse_args()
 
-    sdir = DATASET_A / a.session
+    sdir = (DATASET_A if a.dataset == "a" else DATASET_B) / a.session
     ses = load_session(sdir)
-    gt = load_gt(sdir)
+    gt = load_gt(sdir) if (sdir / "gt_manifest.json").exists() else []
     origin = ses.events[0]["timestamp_ms"] / 1000
 
     rows: list[tuple[float, int, str]] = []

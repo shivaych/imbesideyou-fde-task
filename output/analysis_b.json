@@ -1,0 +1,654 @@
+{
+ "processes": {
+  "fin_invoice_approval": {
+   "code": "P6",
+   "jp": "請求書承認",
+   "n": 74,
+   "total_s": 1389,
+   "share": 0.14,
+   "median_s": 15.7,
+   "mean_s": 18.8,
+   "sessions": 9,
+   "operators": 4,
+   "machines": 4,
+   "word_share": 0.66,
+   "excel_share": 0.31,
+   "notepad_share": 0.01,
+   "switches_per_exec": 2.2,
+   "clip_per_exec": 1.0,
+   "keys_per_exec": 10.7,
+   "flagged": 11,
+   "notes_seen": 26,
+   "docs": {
+    "getsujitsu_teigaku_torihikisaki_ichiran": 47,
+    "expense_calc": 23,
+    "shinkui_keiyaku_tetsuzuki": 3,
+    "keiyaku_kaijo_tetsuzuki": 3,
+    "gyomu_itaku_keihi_kitei": 2,
+    "shinkuitorihikisaki_touroku_tetsuzuki": 2
+   },
+   "variants": {},
+   "row_names": {}
+  },
+  "hr_new_hire_verification": {
+   "code": "P3",
+   "jp": "入社手続き",
+   "n": 61,
+   "total_s": 1151,
+   "share": 0.116,
+   "median_s": 16.5,
+   "mean_s": 18.9,
+   "sessions": 9,
+   "operators": 4,
+   "machines": 4,
+   "word_share": 0.82,
+   "excel_share": 0.03,
+   "notepad_share": 0.0,
+   "switches_per_exec": 2.4,
+   "clip_per_exec": 1.4,
+   "keys_per_exec": 9.5,
+   "flagged": 0,
+   "notes_seen": 29,
+   "docs": {
+    "nyusha_checklist_shinsotsu_batch": 43,
+    "Resume Reading": 19,
+    "gyomu_itaku_ukeire_tetsuzuki": 14,
+    "shinkuitorihikisaki_touroku_tetsuzuki": 9,
+    "gyomu_itaku_keihi_kitei": 7,
+    "ikuji_kyuugyou_kitei": 2
+   },
+   "variants": {
+    "新卒家族持": 8,
+    "中途": 8,
+    "新卒": 7,
+    "契約社員": 6
+   },
+   "row_names": {}
+  },
+  "ops_contract_management": {
+   "code": "P12",
+   "jp": "契約管理",
+   "n": 58,
+   "total_s": 1141,
+   "share": 0.115,
+   "median_s": 19.4,
+   "mean_s": 19.7,
+   "sessions": 8,
+   "operators": 4,
+   "machines": 4,
+   "word_share": 0.91,
+   "excel_share": 0.03,
+   "notepad_share": 0.05,
+   "switches_per_exec": 2.3,
+   "clip_per_exec": 1.5,
+   "keys_per_exec": 9,
+   "flagged": 0,
+   "notes_seen": 21,
+   "docs": {
+    "keiyaku_kaijo_tetsuzuki": 43,
+    "shinkui_keiyaku_tetsuzuki": 34,
+    "shinkuitorihikisaki_touroku_tetsuzuki": 19,
+    "Resume Reading": 5,
+    "getsujitsu_teigaku_torihikisaki_ichiran": 4,
+    "kanrisya_kengen_shinsei_tetsuzuki": 3
+   },
+   "variants": {
+    "取引基本契約 (新規締結)": 6,
+    "秘密保持契約 (新規締結)": 6,
+    "保守委託契約 (更新)": 4,
+    "売買契約 (変更)": 3,
+    "業務委託契約 (解除)": 2
+   },
+   "row_names": {}
+  },
+  "hr_expense_settlement": {
+   "code": "P1",
+   "jp": "経費精算",
+   "n": 81,
+   "total_s": 992,
+   "share": 0.1,
+   "median_s": 11.1,
+   "mean_s": 12.2,
+   "sessions": 8,
+   "operators": 3,
+   "machines": 3,
+   "word_share": 0.14,
+   "excel_share": 0.0,
+   "notepad_share": 0.31,
+   "switches_per_exec": 0.9,
+   "clip_per_exec": 1.6,
+   "keys_per_exec": 4.4,
+   "flagged": 0,
+   "notes_seen": 38,
+   "docs": {
+    "gyomu_itaku_keihi_kitei": 10,
+    "kanrisya_kengen_shinsei_tetsuzuki": 2,
+    "gyomu_itaku_ukeire_tetsuzuki": 1,
+    "getsujitsu_teigaku_torihikisaki_ichiran": 1
+   },
+   "variants": {
+    "出張旅費": 10,
+    "消耗品費": 10,
+    "研修費": 9,
+    "交通費精算": 6,
+    "接待交際費": 3
+   },
+   "row_names": {}
+  },
+  "fin_purchase_order_mgmt": {
+   "code": "P10",
+   "jp": "発注管理",
+   "n": 77,
+   "total_s": 864,
+   "share": 0.087,
+   "median_s": 10.0,
+   "mean_s": 11.2,
+   "sessions": 9,
+   "operators": 4,
+   "machines": 4,
+   "word_share": 0.23,
+   "excel_share": 0.0,
+   "notepad_share": 0.01,
+   "switches_per_exec": 0.6,
+   "clip_per_exec": 1.0,
+   "keys_per_exec": 2.2,
+   "flagged": 0,
+   "notes_seen": 26,
+   "docs": {
+    "shinkuitorihikisaki_touroku_tetsuzuki": 17,
+    "shinkui_keiyaku_tetsuzuki": 3,
+    "getsujitsu_teigaku_torihikisaki_ichiran": 1,
+    "ikuji_kyuugyou_kitei": 1,
+    "gyomu_itaku_keihi_kitei": 1
+   },
+   "variants": {
+    "サーバー保守部品": 4,
+    "事務用品": 3,
+    "工場設備部品": 2,
+    "包装資材": 1
+   },
+   "row_names": {}
+  },
+  "ops_inventory_management": {
+   "code": "P11",
+   "jp": "在庫管理",
+   "n": 66,
+   "total_s": 780,
+   "share": 0.078,
+   "median_s": 10.3,
+   "mean_s": 11.8,
+   "sessions": 9,
+   "operators": 4,
+   "machines": 4,
+   "word_share": 0.0,
+   "excel_share": 0.02,
+   "notepad_share": 0.44,
+   "switches_per_exec": 1,
+   "clip_per_exec": 1.7,
+   "keys_per_exec": 6.3,
+   "flagged": 0,
+   "notes_seen": 31,
+   "docs": {
+    "expense_calc": 1
+   },
+   "variants": {
+    "モーターユニットF": 8,
+    "制御基板ユニットA": 6,
+    "電源モジュールB": 5,
+    "筐体パネルD": 5,
+    "光学レンズE": 4,
+    "センサーケーブルC": 3
+   },
+   "row_names": {}
+  },
+  "hr_attendance_leave_approval": {
+   "code": "P2",
+   "jp": "勤怠・休暇申請",
+   "n": 67,
+   "total_s": 697,
+   "share": 0.07,
+   "median_s": 9.6,
+   "mean_s": 10.4,
+   "sessions": 7,
+   "operators": 3,
+   "machines": 3,
+   "word_share": 0.01,
+   "excel_share": 0.0,
+   "notepad_share": 0.01,
+   "switches_per_exec": 0.1,
+   "clip_per_exec": 1.0,
+   "keys_per_exec": 2.1,
+   "flagged": 0,
+   "notes_seen": 23,
+   "docs": {
+    "shinkui_keiyaku_tetsuzuki": 1
+   },
+   "variants": {
+    "半日有給申請": 6,
+    "年次有給休暇": 5,
+    "特別休暇（慶弔）": 4,
+    "代休申請": 4,
+    "フレックス変更申請": 4
+   },
+   "row_names": {}
+  },
+  "fin_payment_processing": {
+   "code": "P7",
+   "jp": "支払処理",
+   "n": 37,
+   "total_s": 649,
+   "share": 0.065,
+   "median_s": 19.6,
+   "mean_s": 17.5,
+   "sessions": 5,
+   "operators": 3,
+   "machines": 3,
+   "word_share": 0.78,
+   "excel_share": 0.0,
+   "notepad_share": 0.03,
+   "switches_per_exec": 1.4,
+   "clip_per_exec": 1.6,
+   "keys_per_exec": 10.4,
+   "flagged": 0,
+   "notes_seen": 21,
+   "docs": {
+    "gyomu_itaku_kyuuyo_kitei": 27,
+    "gyomu_itaku_ukeire_tetsuzuki": 8,
+    "shinkui_keiyaku_tetsuzuki": 4,
+    "keiyaku_kaijo_tetsuzuki": 3,
+    "Resume Reading": 3,
+    "shinkuitorihikisaki_touroku_tetsuzuki": 3
+   },
+   "variants": {},
+   "row_names": {}
+  },
+  "fin_manager_expense_approval": {
+   "code": "P9",
+   "jp": "経費承認（管理職）",
+   "n": 32,
+   "total_s": 551,
+   "share": 0.055,
+   "median_s": 17.7,
+   "mean_s": 17.2,
+   "sessions": 4,
+   "operators": 2,
+   "machines": 2,
+   "word_share": 0.81,
+   "excel_share": 0.0,
+   "notepad_share": 0.03,
+   "switches_per_exec": 1.7,
+   "clip_per_exec": 1.5,
+   "keys_per_exec": 8,
+   "flagged": 0,
+   "notes_seen": 10,
+   "docs": {
+    "settai_keihi_kitei": 20,
+    "gyomu_itaku_keihi_kitei": 18,
+    "nyusha_checklist_shinsotsu_batch": 4,
+    "Resume Reading": 3,
+    "shinkuitorihikisaki_touroku_tetsuzuki": 2,
+    "gyomu_itaku_ukeire_tetsuzuki": 1
+   },
+   "variants": {
+    "研修費": 3,
+    "消耗品費": 3,
+    "接待交際費": 2,
+    "出張旅費（複数人）": 1,
+    "出張旅費": 1
+   },
+   "row_names": {}
+  },
+  "hr_payroll_change": {
+   "code": "P4",
+   "jp": "給与変更",
+   "n": 49,
+   "total_s": 535,
+   "share": 0.054,
+   "median_s": 9.7,
+   "mean_s": 10.9,
+   "sessions": 6,
+   "operators": 3,
+   "machines": 3,
+   "word_share": 0.08,
+   "excel_share": 0.0,
+   "notepad_share": 0.02,
+   "switches_per_exec": 0.3,
+   "clip_per_exec": 1.0,
+   "keys_per_exec": 3.8,
+   "flagged": 0,
+   "notes_seen": 22,
+   "docs": {
+    "kazoku_teate_kitei": 3,
+    "getsujitsu_teigaku_torihikisaki_ichiran": 1,
+    "gyomu_itaku_ukeire_tetsuzuki": 1
+   },
+   "variants": {
+    "昇給": 6,
+    "扶養控除変更": 5,
+    "役職手当新設": 5,
+    "残業手当調整": 3,
+    "役職手当廃止": 3
+   },
+   "row_names": {}
+  },
+  "ops_it_request": {
+   "code": "P13",
+   "jp": "IT申請",
+   "n": 40,
+   "total_s": 482,
+   "share": 0.048,
+   "median_s": 10.6,
+   "mean_s": 12.1,
+   "sessions": 5,
+   "operators": 4,
+   "machines": 4,
+   "word_share": 0.15,
+   "excel_share": 0.0,
+   "notepad_share": 0.35,
+   "switches_per_exec": 1.0,
+   "clip_per_exec": 1.6,
+   "keys_per_exec": 5,
+   "flagged": 0,
+   "notes_seen": 20,
+   "docs": {
+    "kanrisya_kengen_shinsei_tetsuzuki": 6,
+    "getsujitsu_teigaku_torihikisaki_ichiran": 2,
+    "gyomu_itaku_keihi_kitei": 1,
+    "shinkuitorihikisaki_touroku_tetsuzuki": 1,
+    "ikuji_kyuugyou_kitei": 1
+   },
+   "variants": {
+    "システム権限申請": 7,
+    "ICカード再発行申請": 5,
+    "PC新規発行申請": 4,
+    "ソフトウェアライセンス申請": 2,
+    "VPN接続申請": 2
+   },
+   "row_names": {}
+  },
+  "hr_benefits_application": {
+   "code": "P5",
+   "jp": "福利厚生申請",
+   "n": 34,
+   "total_s": 454,
+   "share": 0.046,
+   "median_s": 12.5,
+   "mean_s": 13.3,
+   "sessions": 4,
+   "operators": 3,
+   "machines": 3,
+   "word_share": 0.47,
+   "excel_share": 0.0,
+   "notepad_share": 0.09,
+   "switches_per_exec": 1.1,
+   "clip_per_exec": 1.1,
+   "keys_per_exec": 2.8,
+   "flagged": 0,
+   "notes_seen": 16,
+   "docs": {
+    "ikuji_kyuugyou_kitei": 13,
+    "kazoku_teate_kitei": 5,
+    "shinkuitorihikisaki_touroku_tetsuzuki": 2,
+    "kaigo_kyuugyou_kitei": 2,
+    "shinkui_keiyaku_tetsuzuki": 2,
+    "nyusha_checklist_shinsotsu_batch": 1
+   },
+   "variants": {
+    "育児休業申請": 6,
+    "産前産後休暇申請": 5,
+    "住宅手当変更申請": 3,
+    "家族手当申請": 2
+   },
+   "row_names": {}
+  },
+  "fin_budget_variance_analysis": {
+   "code": "P8",
+   "jp": "予算差異分析",
+   "n": 15,
+   "total_s": 261,
+   "share": 0.026,
+   "median_s": 20.4,
+   "mean_s": 17.4,
+   "sessions": 2,
+   "operators": 2,
+   "machines": 2,
+   "word_share": 0.0,
+   "excel_share": 0.53,
+   "notepad_share": 0.0,
+   "switches_per_exec": 1.5,
+   "clip_per_exec": 1,
+   "keys_per_exec": 46.7,
+   "flagged": 0,
+   "notes_seen": 5,
+   "docs": {
+    "budget_analysis": 8
+   },
+   "variants": {},
+   "row_names": {}
+  }
+ },
+ "sessions": {
+  "ses_20260701-164424-CHAITANYA0BCF": {
+   "machine": "CHAITANYA0BCF",
+   "user": "sha256:c",
+   "span_s": 683,
+   "n_segments": 40,
+   "covered_s": 614,
+   "processes": [
+    "fin_invoice_approval",
+    "fin_purchase_order_mgmt",
+    "hr_payroll_change",
+    "ops_contract_management",
+    "ops_it_request"
+   ]
+  },
+  "ses_20260701-171614-CHAITANYA0BCF": {
+   "machine": "CHAITANYA0BCF",
+   "user": "sha256:c",
+   "span_s": 839,
+   "n_segments": 55,
+   "covered_s": 798,
+   "processes": [
+    "fin_budget_variance_analysis",
+    "fin_payment_processing",
+    "fin_purchase_order_mgmt",
+    "hr_benefits_application",
+    "hr_new_hire_verification",
+    "hr_payroll_change",
+    "ops_inventory_management"
+   ]
+  },
+  "ses_20260701-173246-SIDDHIGUPTAB00B": {
+   "machine": "SIDDHIGUPTAB00B",
+   "user": "sha256:a",
+   "span_s": 767,
+   "n_segments": 52,
+   "covered_s": 723,
+   "processes": [
+    "fin_purchase_order_mgmt",
+    "hr_benefits_application",
+    "hr_expense_settlement",
+    "hr_new_hire_verification",
+    "ops_contract_management",
+    "ops_it_request"
+   ]
+  },
+  "ses_20260701-173642-NEELA9BAF": {
+   "machine": "NEELA9BAF",
+   "user": "sha256:8",
+   "span_s": 621,
+   "n_segments": 45,
+   "covered_s": 592,
+   "processes": [
+    "fin_invoice_approval",
+    "fin_purchase_order_mgmt",
+    "hr_attendance_leave_approval",
+    "hr_benefits_application",
+    "hr_payroll_change",
+    "ops_inventory_management"
+   ]
+  },
+  "ses_20260701-175258-LAPTOP-76QMG9DE": {
+   "machine": "LAPTOP-76QMG9DE",
+   "user": "sha256:5",
+   "span_s": 818,
+   "n_segments": 54,
+   "covered_s": 730,
+   "processes": [
+    "fin_invoice_approval",
+    "fin_manager_expense_approval",
+    "fin_payment_processing",
+    "hr_expense_settlement",
+    "hr_new_hire_verification",
+    "hr_payroll_change"
+   ]
+  },
+  "ses_20260701-175747-SIDDHIGUPTAB00B": {
+   "machine": "SIDDHIGUPTAB00B",
+   "user": "sha256:a",
+   "span_s": 691,
+   "n_segments": 52,
+   "covered_s": 627,
+   "processes": [
+    "fin_invoice_approval",
+    "fin_purchase_order_mgmt",
+    "hr_attendance_leave_approval",
+    "hr_expense_settlement",
+    "ops_inventory_management",
+    "ops_it_request"
+   ]
+  },
+  "ses_20260701-180923-NEELA9BAF": {
+   "machine": "NEELA9BAF",
+   "user": "sha256:8",
+   "span_s": 760,
+   "n_segments": 49,
+   "covered_s": 711,
+   "processes": [
+    "fin_manager_expense_approval",
+    "fin_payment_processing",
+    "fin_purchase_order_mgmt",
+    "hr_attendance_leave_approval",
+    "hr_expense_settlement",
+    "hr_new_hire_verification"
+   ]
+  },
+  "ses_20260701-181413-LAPTOP-76QMG9DE": {
+   "machine": "LAPTOP-76QMG9DE",
+   "user": "sha256:5",
+   "span_s": 785,
+   "n_segments": 50,
+   "covered_s": 756,
+   "processes": [
+    "fin_invoice_approval",
+    "fin_payment_processing",
+    "hr_attendance_leave_approval",
+    "ops_contract_management",
+    "ops_it_request"
+   ]
+  },
+  "ses_20260701-181913-SIDDHIGUPTAB00B": {
+   "machine": "SIDDHIGUPTAB00B",
+   "user": "sha256:a",
+   "span_s": 616,
+   "n_segments": 35,
+   "covered_s": 577,
+   "processes": [
+    "fin_invoice_approval",
+    "hr_attendance_leave_approval",
+    "hr_new_hire_verification",
+    "ops_contract_management",
+    "ops_inventory_management"
+   ]
+  },
+  "ses_20260701-182634-NEELA9BAF": {
+   "machine": "NEELA9BAF",
+   "user": "sha256:8",
+   "span_s": 631,
+   "n_segments": 38,
+   "covered_s": 592,
+   "processes": [
+    "fin_invoice_approval",
+    "hr_attendance_leave_approval",
+    "hr_benefits_application",
+    "ops_contract_management",
+    "ops_it_request"
+   ]
+  },
+  "ses_20260701-183232-LAPTOP-76QMG9DE": {
+   "machine": "LAPTOP-76QMG9DE",
+   "user": "sha256:5",
+   "span_s": 429,
+   "n_segments": 33,
+   "covered_s": 398,
+   "processes": [
+    "fin_purchase_order_mgmt",
+    "hr_expense_settlement",
+    "ops_contract_management",
+    "ops_inventory_management"
+   ]
+  },
+  "ses_20260701-184201-LAPTOP-76QMG9DE": {
+   "machine": "LAPTOP-76QMG9DE",
+   "user": "sha256:5",
+   "span_s": 987,
+   "n_segments": 52,
+   "covered_s": 949,
+   "processes": [
+    "fin_manager_expense_approval",
+    "fin_payment_processing",
+    "fin_purchase_order_mgmt",
+    "hr_new_hire_verification",
+    "ops_contract_management",
+    "ops_inventory_management"
+   ]
+  },
+  "ses_20260701-190250-NEELA9BAF": {
+   "machine": "NEELA9BAF",
+   "user": "sha256:8",
+   "span_s": 605,
+   "n_segments": 38,
+   "covered_s": 584,
+   "processes": [
+    "fin_invoice_approval",
+    "fin_manager_expense_approval",
+    "hr_expense_settlement",
+    "hr_new_hire_verification",
+    "ops_inventory_management"
+   ]
+  },
+  "ses_20260701-191537-LAPTOP-76QMG9DE": {
+   "machine": "LAPTOP-76QMG9DE",
+   "user": "sha256:5",
+   "span_s": 678,
+   "n_segments": 45,
+   "covered_s": 655,
+   "processes": [
+    "fin_budget_variance_analysis",
+    "hr_expense_settlement",
+    "hr_new_hire_verification",
+    "hr_payroll_change",
+    "ops_contract_management",
+    "ops_inventory_management"
+   ]
+  },
+  "ses_20260701-192455-NEELA9BAF": {
+   "machine": "NEELA9BAF",
+   "user": "sha256:8",
+   "span_s": 664,
+   "n_segments": 53,
+   "covered_s": 640,
+   "processes": [
+    "fin_invoice_approval",
+    "fin_purchase_order_mgmt",
+    "hr_attendance_leave_approval",
+    "hr_expense_settlement",
+    "hr_new_hire_verification",
+    "hr_payroll_change",
+    "ops_inventory_management"
+   ]
+  }
+ },
+ "total_span_s": 10575,
+ "unsegmented_s": 630
+}

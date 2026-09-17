@@ -94,8 +94,11 @@ def _l2_signal(ev: Event, i: int) -> Signal | None:
         return Signal(t, "row", portal=portal, case_id=case, text=name, sources={"L2"}, ev_index=i)
     m = _SEL_NOTE.match("#" + aid)
     if ct == "Edit" and m:
+        # the box value is read at click time (often before the paste); the screen text
+        # captured on the same click frequently holds the note that was just pasted
+        text = te.get("value") or extracted_text(ev)
         return Signal(t, "note", page=PAGE_OF_PREFIX.get(m.group(1)), portal=portal,
-                      text=te.get("value"), sources={"L2"}, ev_index=i)
+                      text=text, sources={"L2"}, ev_index=i)
     if ct == "Group" and te.get("class_name") == "content":
         return Signal(t, "ok", portal=portal, sources={"L2"}, ev_index=i)
     return None
@@ -163,6 +166,14 @@ def extract_signals(events: list[Event], merge_window: float = 0.5,
                 and last_note is not None and s.t - last_note <= ok_after_note_window:
             s.kind = "ok"
             last_note = None
+    # In Dataset B the L2 'Group/content' click is the note-box area a few seconds
+    # *before* the real OK (in A it is the OK itself).  An L2-only 'ok' followed by
+    # another OK within ok_after_note_window is therefore a note click.
+    for i, s in enumerate(out):
+        if s.kind == "ok" and s.sources == {"L2"} and not s.case_id:
+            nxt = next((x for x in out[i + 1:] if x.t - s.t > ok_after_note_window or x.kind == "ok"), None)
+            if nxt is not None and nxt.kind == "ok" and nxt.t - s.t <= ok_after_note_window:
+                s.kind = "note"
     return out
 
 

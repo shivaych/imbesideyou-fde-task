@@ -1,9 +1,10 @@
 """Step 1 deliverable: apply the segmenter to Dataset B and write segments.jsonl.
 
 Labels for B are resolved per segment from, in priority order:
-  1. a case-id prefix (P2..P13) on any row click inside the segment,
-  2. the process marker in the typed note text (L2 note-box value),
-  3. the (portal, page) default (P1 for hr/payroll-items, etc.).
+  1. the process marker in the note text (L2 note-box value / screen text),
+  2. the row-name vocabulary (only needed on hr/payroll-items, shared by P1 and P4),
+  3. the batch-id prefix (P2..P13) on the OK click,
+  4. the (portal, page) default.
 
 Also writes output/segments_b_detail.jsonl with the evidence used (for Step 2).
 
@@ -19,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from procmine import DATASET_B, ROOT  # noqa: E402
-from procmine.labels import b_label, b_prefix_of_case, b_prefix_of_note  # noqa: E402
+from procmine.labels import b_label, b_prefix_of_case, b_prefix_of_note, b_prefix_of_row  # noqa: E402
 from procmine.loader import list_sessions, load_session  # noqa: E402
 from procmine.segmenter import Params, segment_session  # noqa: E402
 from procmine.signals import extract_signals  # noqa: E402
@@ -45,12 +46,15 @@ def main() -> None:
         per_session[ses.session_id] = len(segs)
         for s in segs:
             inside = [x for x in sigs if s.start <= x.t <= s.end]
-            prefix = next((b_prefix_of_case(x.case_id) for x in inside if b_prefix_of_case(x.case_id)), None)
-            how = "case_id"
-            if prefix is None:
-                prefix = next((b_prefix_of_note(x.text) for x in inside if x.kind == "note" and b_prefix_of_note(x.text)), None)
-                how = "note_text" if prefix else "page_default"
+            prefix = next((b_prefix_of_note(x.text) for x in inside if x.kind == "note" and b_prefix_of_note(x.text)), None)
+            how = "note_text"
             portal, page = s.label.split(":")
+            if prefix is None and (portal, page) == ("hr", "payroll-items"):
+                prefix = next((b_prefix_of_row(x.text) for x in inside if x.kind == "row" and b_prefix_of_row(x.text)), None)
+                how = "row_vocab"
+            if prefix is None:
+                prefix = next((b_prefix_of_case(x.case_id) for x in inside if b_prefix_of_case(x.case_id)), None)
+                how = "case_id" if prefix else "page_default"
             label = b_label(prefix, portal, page)
             evidence[how] += 1
             counts[label] += 1
