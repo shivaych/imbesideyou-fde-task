@@ -215,7 +215,9 @@ placeholder text, `#btn-pi-ok`) because the real portal is not reachable from th
 ### 3.4 What remains manual, and the impact realistically expected
 Remains manual: (1) the review queue — every flagged invoice (42 % of notes today);
 (2) ownership and maintenance of the reference table (today a Word file); (3) new or
-unlisted suppliers (2 of 7 suppliers seen in the invoice notes are not on the list);
+unlisted suppliers (the fixed-price list has five entries, while the payment records
+visible in the screen text name suppliers that are not on it — 関西物流サービス,
+沖縄物流センター, 北陸部品工業);
 (4) periodic sampling of auto-approvals; (5) the approval *authority* — whether an
 auto-approved invoice still needs a manager's sign-off is a policy decision, not a
 technical one.
@@ -233,7 +235,8 @@ replace these estimates with measured hold rates.
 | risk | evidence in the logs | mitigation |
 |---|---|---|
 | The real portal differs from the recorded one (selectors, auth, hostnames) | Portals were served on `127.0.0.1:51xx` during recording — a test bed; page structure is inferred from selectors only | Day-1 on-site check of the `selectors` block per definition; keep the mock as a regression fixture; dry-run first. |
-| Reference data lives in Word | 66 % of invoice executions open `月次定額取引先一覧`; list has 5 suppliers, invoices name 7 | Convert once, assign an owner, version the CSV; unknown supplier → park, never approve. |
+| Reference data lives in Word | 66 % of invoice executions open `月次定額取引先一覧`; the list has 5 suppliers, but payment records in the screen text name at least 3 others | Convert once, assign an owner, version the CSV; unknown supplier → park, never approve. |
+| The invoice page's detail fields are inferred, not observed | Recorded table headers are `ID / 社員ID / 氏名 / 区分 / 金額`; the supplier and invoice number are only seen in the notes | The `fields` block of the definition is the second thing to verify on site; if the supplier is not on the page, the reference key becomes the invoice/claimant id instead. |
 | Hold rate higher than expected → less benefit | 42 % of captured invoice notes are 差異あり | Audit log measures the rate from day one; if > 60 %, shift effort to why amounts differ (upstream). |
 | Credentials and SSO | SSO re-login blocks appear mid-session; **passwords typed on the SSO page are recorded in clear text** in `text_input_complete` | Service account for the runner; and a governance finding for the client: mask password fields in the recording agent. |
 | Double submission / re-processing | Workers re-open processed rows (32 "peek" clicks); recorder drops clicks for minutes | Runner submits only rows in 未処理 state and waits for the state change before continuing; idempotent audit keyed by case id. |
