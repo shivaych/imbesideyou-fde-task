@@ -1,0 +1,39 @@
+{
+  "name": "fin_invoice_approval",
+  "title": "請求書承認 (invoice approval against the monthly fixed-price supplier list)",
+  "portal": "fin",
+  "page": "payroll-items",
+  "selectors": {
+    "table": "#pi-table",
+    "rows": "#pi-table > tbody > tr",
+    "row_status_attr": "data-status",
+    "pending_status": "未処理",
+    "detail": "#pi-detail-area",
+    "note": "#pi-note",
+    "ok": "#btn-pi-ok"
+  },
+  "fields": {
+    "invoice_no": {"selector": "[data-field='請求書番号']"},
+    "supplier":   {"selector": "[data-field='取引先']"},
+    "amount":     {"selector": "[data-field='請求金額']", "type": "yen"}
+  },
+  "reference": {
+    "file": "reference/monthly_fixed_suppliers.csv",
+    "key": "supplier",
+    "lookup_field": "supplier"
+  },
+  "rule": {
+    "type": "compare",
+    "left": "amount",
+    "right": "ref.monthly_amount",
+    "tolerance": 0,
+    "missing_reference": "flag"
+  },
+  "notes": {
+    "approve": "請求書照合完了。{invoice_no}　金額：{amount:,}円。差異なし承認。",
+    "flag":    "請求書照合完了。{invoice_no}　金額：{amount:,}円。差異あり要確認。",
+    "missing_reference": "請求書照合完了。{invoice_no}　金額：{amount:,}円。定額一覧に未登録のため要確認。"
+  },
+  "on_flag": "park",
+  "on_flag_comment": "park = leave the case untouched and put it on the review queue; submit_hold = do what the workers do today (submit the 要確認 note)"
+}

@@ -1,0 +1,4 @@
+process,row,po_no,item,kind,quantity,total,reason,evidence
+fin_purchase_order_mgmt,rt-row-PO-2026-0453,PO-2026-0453,サーバー保守部品,年間契約,55,2057110,"発注管理処理。年間契約：サーバー保守部品　数量 55　合計 2,057,110円　単価差異あり要確認。","{""reference_key"": ""サーバー保守部品"", ""reference"": {""item"": ""サーバー保守部品"", ""unit_price"": ""46771""}, ""left"": 2057110.0, ""right"": 2572405.0, ""difference"": -515295.0}"
+fin_purchase_order_mgmt,rt-row-PO-2026-0456,PO-2026-0456,事務用品,年間契約,60,1500000,"発注管理処理。年間契約：事務用品　数量 60　合計 1,500,000円　単価差異あり要確認。","{""reference_key"": ""事務用品"", ""reference"": {""item"": ""事務用品"", ""unit_price"": ""24349""}, ""left"": 1500000.0, ""right"": 1460940.0, ""difference"": 39060.0}"
+fin_purchase_order_mgmt,rt-row-PO-2026-0457,PO-2026-0457,工場設備部品,スポット,10,820000,スポット発注のため要確認,"{""precondition"": ""kind='スポット' != '年間契約'""}"

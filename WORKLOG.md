@@ -5,11 +5,17 @@ Daily diary: what I was thinking, what I tried, what did not work, and how I use
 
 ## How AI was used (running note)
 
-- Claude Code (Anthropic) used as a pair-programmer throughout: writing the exploration
-  scripts, loader and GT cleaner, drafting this log. All findings below were checked
-  by running code against the data, not taken on trust from the model.
-- Translation of Japanese process/page names: LLM-assisted, spot-checked against the
-  screen text (`context.extracted_text`).
+- Claude Code (Anthropic, Fable 5.1) used as a pair-programmer throughout: it wrote the
+  exploration scripts, loader, GT cleaner, segmenter, scorer, analysis script, the mock
+  portal and the case runner, and drafted this log and the report from my directions.
+  Every finding in this log was produced by running code against the data and reading
+  the output; several of the model's first assumptions were wrong and are recorded
+  below as dead ends (page in `urlparse().path`, "everything is in split -001",
+  B's `Group/content` click being the OK, the P-id rule firing on A's payment rows).
+- Translation of Japanese process/page names and notes: LLM-assisted, spot-checked
+  against the screen text (`context.extracted_text`).
+- No generative AI is used *inside* the automation tool (deterministic rules only) —
+  a deliberate choice, see `REPORT.md` §3.3.
 
 ---
 
@@ -138,6 +144,57 @@ seg-IoU 0.956, purity 0.993, 15 labels ↔ 15 codes.
 20. **Dataset B's OK button** is recorded by L2 as a `DataItem` whose name is the batch
     id (`P6-07010448-012`) at the same instant as the L3 `#btn-pi-ok` click — it is not
     a row. B executions are row → note → OK in ~12 s (median), ~45 per session.
+
+### Night — Phase 3 + 4: Dataset B segments.jsonl and the Step 2 analysis
+21. **B labelling.** The OK button's batch id gives the process for 11 of 13 processes,
+    but on hr/payroll-items it is always `P4` even for expense cases — 38 segments had a
+    P4 id with an expense note. Resolution order now: note-text marker → clicked-row
+    vocabulary (expense categories vs. payroll-change types, disjoint) → OK id → page
+    default. The L2 `Group/content` click in B is the note-box area, not the OK.
+22. **Note text is empty in 58 % of segments** (the box value is read before the paste);
+    the screen text captured on the note click recovers some. Enough for labelling
+    (row vocabulary covers the rest); a limitation for content analysis.
+23. Result: 691 segments, 13 processes, 98 % with exactly one row / note / OK click.
+24. **Step 2 findings** (`output/analysis_b.md`): 94 % of time inside executions; 4
+    operators, no specialisation; invoice approval / new-hire verification / contract
+    management are the top time consumers and all rely on Word documents; invoice
+    approval has a 42 % hold rate (差異あり要確認); four processes share the
+    look-up → compare → note → submit skeleton (41 % of time).
+25. Chose invoice approval as the Step 3 target with a definition-driven runner so that
+    purchase orders / expense settlement / inventory can follow as definitions.
+    Reasoning recorded in `REPORT.md` §2.3.
+26. The test harness leaks into the logs: PowerShell windows with the generator's
+    script path and, worse, **SSO credentials typed in clear text** (`text_input_complete`
+    on the SSO page). Noted as a governance finding for the report.
+
+### Late night — Phase 5: the automation prototype (Step 3)
+27. Read the invoice-approval executions step by step: row → Word (月次定額取引先一覧: five
+    suppliers with monthly amounts, and the written rule "compare INV no., amount and
+    supplier; hold as 要確認 if different") → sometimes Excel `expense_calc` for the
+    arithmetic → paste one of exactly two note templates → OK. Purchase orders follow
+    the same shape (quantity × contract price). This settled the design: a shared
+    runner + per-process JSON definitions, deterministic, with a review queue.
+28. Built `automation/`: mock portal (DOM contract copied from the recorded
+    selectors), `case_runner.py` (Playwright), two definitions, reference CSVs, demo.
+    Playwright + Chromium installed in ~1 min. First runner loop was convoluted around
+    parked rows — rewrote it with a "seen" set. Review queue is now one file per
+    process (columns differ). Demo: 7/12 invoices approved, 5 parked; 5/8 POs approved,
+    3 parked; audit logs in `output/runs/`.
+29. `scripts/validate_segments.py`: 691 segments, 15/15 sessions, 13 labels, no overlaps,
+    all timestamps inside the recordings.
+30. Wrote `REPORT.md` §0–§5.
+
+### Honest note on time
+Plan said 7 days; the plan document took ~1 h in the early morning and Phases 0–5 took
+one evening session (23:11–23:55) with Claude Code as pair-programmer. The signals were
+much stronger than expected. Remaining days: on-site questions (§3.5 of the report),
+headed demo, possibly a tighter end rule if the graders' tolerance is small.
+
+### Next
+- Re-read `REPORT.md` cold; cut anything not backed by a number.
+- Try `on_flag: submit_hold` mode against the mock and describe both policies.
+- Consider an "assist" definition (open the right procedure document, prefill the note)
+  for contract management / new-hire checks — phase-2 material, not built.
 
 ### Did not work / dead ends
 - First version of the page detector used `urlparse().path` — always `/` because the

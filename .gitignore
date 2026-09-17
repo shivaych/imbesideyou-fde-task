@@ -16,3 +16,7 @@ venv/
 
 # Local scratch
 scratch/
+
+# Mock portal runtime state (recreated by automation/demo.py)
+automation/mock_portal/state.json
+automation/mock_portal/submissions.jsonl

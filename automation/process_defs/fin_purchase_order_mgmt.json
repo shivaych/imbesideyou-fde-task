@@ -1,0 +1,44 @@
+{
+  "name": "fin_purchase_order_mgmt",
+  "title": "発注管理 (purchase-order check: total == quantity x annual-contract unit price)",
+  "portal": "fin",
+  "page": "resident-tax",
+  "selectors": {
+    "table": "#rt-table",
+    "rows": "#rt-table > tbody > tr",
+    "row_status_attr": "data-status",
+    "pending_status": "未処理",
+    "detail": "#rt-detail-area",
+    "note": "#rt-note",
+    "ok": "#btn-rt-ok"
+  },
+  "fields": {
+    "po_no":    {"selector": "[data-field='発注番号']"},
+    "item":     {"selector": "[data-field='品目']"},
+    "kind":     {"selector": "[data-field='契約区分']"},
+    "quantity": {"selector": "[data-field='数量']", "type": "int"},
+    "total":    {"selector": "[data-field='合計金額']", "type": "yen"}
+  },
+  "reference": {
+    "file": "reference/annual_contract_prices.csv",
+    "key": "item",
+    "lookup_field": "item"
+  },
+  "preconditions": [
+    {"field": "kind", "equals": "年間契約", "else": "flag", "note": "スポット発注のため要確認"}
+  ],
+  "rule": {
+    "type": "compare",
+    "left": "total",
+    "right": "quantity * ref.unit_price",
+    "tolerance": 0.005,
+    "tolerance_kind": "relative",
+    "missing_reference": "flag"
+  },
+  "notes": {
+    "approve": "発注管理処理。年間契約：{item}　数量 {quantity}　合計 {total:,}円　通常。発注書確認・登録完了。",
+    "flag":    "発注管理処理。年間契約：{item}　数量 {quantity}　合計 {total:,}円　単価差異あり要確認。",
+    "missing_reference": "発注管理処理。{item}　数量 {quantity}　合計 {total:,}円　契約単価未登録のため要確認。"
+  },
+  "on_flag": "park"
+}
