@@ -20,6 +20,20 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
+# Sessions whose recording and ground truth cannot be reconciled (found Day 1, see WORKLOG).
+# They are kept in the "all 63" score but excluded from tuning / the "clean" score.
+KNOWN_DEFECTS = {
+    "ses_20260701-054901-LAPTOP-R36BQBTE":
+        "gt.jsonl is from a different run (run 111912 / 購買部): the code sequence never "
+        "aligns with the recording at any time shift; no other session's GT matches either",
+    "ses_20260701-152030-CHAITANYA0BCF":
+        "recording stops after 569 s (no session_end): 21 of 32 GT executions lie outside it",
+    "ses_20260701-043922-SIDDHIGUPTAB00B":
+        "all mouse/browser click events are missing between t≈496 s and t≈2137 s while "
+        "keystrokes and app switches continue (30 of 41 executions have no click)",
+}
+
+
 @dataclass(frozen=True)
 class Execution:
     session_id: str
