@@ -1,0 +1,18 @@
+# Raw datasets (~10 GB, mostly screenshots) — distributed separately, never committed
+dataset_a/
+dataset_b/
+dataset_a-*/
+dataset_b-*/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Office lock files
+~$*
+
+# Local scratch
+scratch/
