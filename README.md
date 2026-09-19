@@ -1,3 +1,23 @@
+# Submission — Shivansh Chaudhary
+
+| | |
+|---|---|
+| **Name** | Shivansh Chaudhary |
+| **University** | Indian Institute of Technology Kharagpur |
+| **Department / major** | Architecture and Regional Planning |
+| **Email (as on the application)** | shvnsharya@kgpian.iitkgp.ac.in |
+
+**Where to look:** `REPORT.md` (final report) · `WORKLOG.md` (day-by-day log) ·
+`segments.jsonl` (Step 1 output for Dataset B) · `automation/` (Step 3 prototype,
+`python automation/demo.py`) · `Task_Understanding_and_Plan.docx` (plan).
+The datasets (~10 GB) are not in the repository; scripts expect `dataset_a/` and
+`dataset_b/` in the repo root (see `scripts/merge_split_downloads.py`).
+
+Setup: `pip install -r requirements.txt && python -m playwright install chromium`.
+On Windows run Python with `PYTHONIOENCODING=utf-8`.
+
+---
+
 # Intern Selection Task: From Operation Logs to an Automation Proposal
 
 **Duration:** 7 days
