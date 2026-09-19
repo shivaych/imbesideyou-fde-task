@@ -8,12 +8,17 @@ For every pending row on the process's page it:
                                      -> park it on the review queue      (flag)
 
 Everything it does is written to an audit log (output/runs/<name>_<timestamp>.jsonl)
-and flagged cases to output/runs/review_queue.csv.  `--dry-run` evaluates every case
-and writes the audit log without touching the portal.
+and flagged cases to output/runs/review_queue_<name>.csv.  `--dry-run` evaluates every
+case and writes the audit log without touching the portal.
+
+Two policies for a flagged case (definition key `on_flag`, overridable with --on-flag):
+  park         leave the row untouched (still 未処理) and list it for a person   [default]
+  submit_hold  submit the 要確認 note exactly as the workers do today, and list it
 
 Usage:
   python automation/case_runner.py process_defs/fin_invoice_approval.json
          [--base-url http://127.0.0.1:5133] [--dry-run] [--headed] [--limit N]
+         [--on-flag park|submit_hold]
 """
 from __future__ import annotations
 
@@ -138,19 +143,22 @@ def run(d: dict, base_url: str, dry_run: bool, headed: bool, limit: int | None, 
             decision, note, ev = evaluate(d, fields)
             entry = {"ts": datetime.now(timezone.utc).isoformat(), "process": d["name"], "row": row_id,
                      "fields": fields, "decision": decision, "note": note, "evidence": ev, "action": None}
+            submit_hold = d.get("on_flag") == "submit_hold"
             if dry_run:
                 entry["action"] = "dry-run"
-            elif decision == "approve" or d.get("on_flag") == "submit_hold":
+            elif decision == "approve" or submit_hold:
                 page.fill(sel["note"], note)
                 page.click(sel["ok"])
                 # the row must leave the pending state before we continue (idempotency guard)
                 page.wait_for_function(
                     "(a) => { const r = document.getElementById(a.id); return !r || r.getAttribute(a.attr) !== a.pending; }",
                     arg={"id": row_id, "attr": sel["row_status_attr"], "pending": sel["pending_status"]}, timeout=5000)
-                entry["action"] = "submitted"
+                entry["action"] = "submitted" if decision == "approve" else "submitted (hold note)"
             else:
                 entry["action"] = "parked for review"   # untouched on the portal, listed for a person
-                review_rows.append({"process": d["name"], "row": row_id, **fields,
+            if decision != "approve" and not dry_run:
+                # either policy: a person must still look at it, so it goes on the queue
+                review_rows.append({"process": d["name"], "row": row_id, "action": entry["action"], **fields,
                                     "reason": note, "evidence": json.dumps(ev, ensure_ascii=False)})
             counts[decision] += 1
             log(entry)
@@ -163,12 +171,20 @@ def _finish(counts, review_rows):
     if review_rows:
         RUNS.mkdir(parents=True, exist_ok=True)
         path = RUNS / f"review_queue_{review_rows[0]['process']}.csv"   # one queue per process (own columns)
-        new = not path.exists()
-        with path.open("a", encoding="utf-8", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=list(review_rows[0].keys()))
-            if new:
-                w.writeheader()
-            w.writerows(review_rows)
+        fields = list(review_rows[0].keys())
+        existing = []
+        if path.exists():
+            with path.open(encoding="utf-8", newline="") as fh:
+                r = csv.DictReader(fh)
+                existing = list(r) if r.fieldnames == fields else []   # older column layout: start over
+        # a case is on the queue once, however many runs see it (the demo re-seeds the portal)
+        by_row = {r["row"]: r for r in existing}
+        for r in review_rows:
+            by_row[r["row"]] = r
+        with path.open("w", encoding="utf-8", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=fields)
+            w.writeheader()
+            w.writerows(by_row.values())
     return counts
 
 
@@ -179,11 +195,14 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--headed", action="store_true")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--on-flag", choices=["park", "submit_hold"], help="override the definition's on_flag policy")
     a = ap.parse_args()
     path = Path(a.definition)
     if not path.is_absolute() and not path.exists():
         path = HERE / a.definition
     d = load_def(path)
+    if a.on_flag:
+        d["on_flag"] = a.on_flag
     RUNS.mkdir(parents=True, exist_ok=True)
     audit = RUNS / f"{d['name']}_{datetime.now().strftime('%Y%m%d-%H%M%S')}.jsonl"
     fh = audit.open("w", encoding="utf-8")

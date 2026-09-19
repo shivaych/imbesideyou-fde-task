@@ -24,7 +24,7 @@ Plan and task understanding: `Task_Understanding_and_Plan.docx`.*
   reference → compare → write a templated note → submit*, with exceptions merely
   *flagged* for a human rather than decided.
 - **Step 3.** Built a **definition-driven case runner** (Python + Playwright) that
-  processes one portal page end-to-end from a per-process YAML definition, with invoice
+  processes one portal page end-to-end from a per-process JSON definition, with invoice
   approval implemented fully (reference list, comparison rule, note template, review
   queue for flagged cases, audit log) and purchase-order management as a second
   definition to demonstrate the shared foundation. Because the client portal is not
@@ -37,7 +37,7 @@ Plan and task understanding: `Task_Understanding_and_Plan.docx`.*
 ## 1. Step 1 — recovering units of work
 
 ### 1.1 What the logs turned out to contain
-(Full detail in `WORKLOG.md`, Day 1.)
+(Full detail in `WORKLOG.md`, 17 Sep.)
 
 - Workers use three internal SPAs (HR / Finance / Order-and-inventory, on local ports)
   that share five page templates. In Dataset A the pair *(portal, page)* identifies the
@@ -55,7 +55,7 @@ Plan and task understanding: `Task_Understanding_and_Plan.docx`.*
   events missing for 27 minutes). They are scored but excluded from tuning.
 
 ### 1.2 Method
-`procmine/signals.py` → `procmine/segmenter.py` (rule-based, ~200 lines, no training):
+`procmine/signals.py` → `procmine/segmenter.py` (rule-based, 178 lines, no training):
 
 1. **Anchors** = row clicks (L3 selector `#xx-row-…` / `#xx-table > tbody > tr`, or L2
    `DataItem` click in the browser). Re-clicks of the open case and quick double clicks
@@ -164,14 +164,25 @@ chosen in Step 3.
 ## 3. Step 3 — what was built
 
 ### 3.1 The tool
-`automation/` — a **definition-driven case runner** (Python + Playwright, ~250 lines)
+`automation/` — a **definition-driven case runner** (Python + Playwright, 222 lines)
 plus one JSON definition per process. For every pending row on a portal page it opens
 the row, reads the detail fields, looks the case up in a reference table, applies the
-rule, writes the note in the workers' own wording and clicks OK — or, when the rule
-fails, the reference is missing or a precondition is not met, **parks the case
-untouched** and lists it in a review queue with the evidence (values read, reference
-row, difference). Every decision goes to an audit log; `--dry-run` evaluates without
-touching the portal.
+rule, writes the note in the workers' own wording and clicks OK. When the rule fails,
+the reference is missing or a precondition is not met the case is **never approved**;
+what happens instead is a per-definition policy (`on_flag`), and both were run against
+the mock:
+
+- `park` (default): the row is left untouched, still 未処理 on the portal, and listed in
+  a review queue with the evidence (values read, reference row, difference). The
+  portal shows exactly which cases a person still owes. Chosen as the default because
+  it changes nothing a person has not signed off on.
+- `submit_hold`: the runner does what the workers do today — submits the 差異あり要確認
+  note — and still lists the case on the queue. The portal ends fully processed. This
+  is the right policy only if a hold note already routes the case to someone
+  downstream; on site that is a question, not an assumption.
+
+Every decision goes to an audit log; `--dry-run` evaluates without touching the
+portal.
 
 Implemented: `fin_invoice_approval` (target) and `fin_purchase_order_mgmt` (second
 definition, ~40 lines of JSON, no engine change). The reference tables are the Word
@@ -182,7 +193,9 @@ if different").
 Demo: `python automation/demo.py` starts a mock portal, runs both definitions and
 prints the result — 7/12 invoices approved and submitted, 5 parked (3 amount
 differences, 2 suppliers not on the list); 5/8 purchase orders approved, 3 parked
-(2 unit-price differences, 1 spot order). The mock reproduces the DOM contract seen in
+(2 unit-price differences, 1 spot order). With `--on-flag submit_hold` the same 8
+cases are submitted with the hold note and the portal shows 20/20 processed; the
+decisions and the review queue are identical. The mock reproduces the DOM contract seen in
 the logs (`#/payroll-items`, `#pi-table > tbody > tr`, `#pi-note` with the recorded
 placeholder text, `#btn-pi-ok`) because the real portal is not reachable from the logs.
 
@@ -200,13 +213,15 @@ placeholder text, `#btn-pi-ok`) because the real portal is not reachable from th
   their inputs (policy limits in a Word 規程; the count memo) must first be captured
   upstream; approvals (leave, payroll change, IT requests) are deferred because
   auto-approval needs an explicit policy and sign-off; the attestation processes
-  (new-hire checks, contracts) get an *assist* mode (open the right document, prefill
-  the note), not automation.
+  (new-hire checks, contracts) would get an *assist* mode (open the right procedure
+  document for the row's category, prefill the note, leave the click to the person),
+  not automation. Assist mode is phase-2 material and is not built; the definition
+  format would need one more block (document per category) and no rule.
 
 ### 3.3 Why this implementation form — and why not the others
 | option | verdict | reason grounded in the logs |
 |---|---|---|
-| **Deterministic script + per-process definitions (chosen)** | ✔ | Decisions are crisp arithmetic; DOM ids are stable across all 78 sessions (`#pi-note`, `#btn-pi-ok`, `#pi-row-<case>`), so selectors are deterministic; the definition format is independent of the driver, so the browser can be swapped for an API later; dry-run, audit log and version control come for free. |
+| **Deterministic script + per-process definitions (chosen)** | ✔ | Decisions are crisp arithmetic; the same DOM ids appear in every session where the extension recorded (56/63 in A, 14/15 in B: `#pi-note`, `#btn-pi-ok`, `#pi-row-<case>`), so selectors are deterministic; the definition format is independent of the driver, so the browser can be swapped for an API later; dry-run, audit log and version control come for free. |
 | API / database integration | later, if it exists | Zero evidence of any API in 182 k events — every interaction is through the SPA. First question on site; the definitions (fields, rule, notes) survive the swap. |
 | RPA tool (Power Automate Desktop / UiPath) | rejected for now | Same capability as Playwright here but coordinate/recording-based flows are brittle, harder to test and diff; licence cost; and the exception handling (park + evidence) is easier to express in code. |
 | AI agent (LLM + procedure documents) | rejected for this process | Non-deterministic where the rule is a comparison of two numbers; harder to audit; money-adjacent. Useful later for turning the Word 規程 into tables and for drafting notes in the judgement processes. |
@@ -223,13 +238,16 @@ auto-approved invoice still needs a manager's sign-off is a policy decision, not
 technical one.
 
 Impact (relative, because absolute test-environment timings are compressed): invoice
-approval is 14 % of observed processing time. Roughly 58 % of its cases go through
-with zero human time; for the flagged 42 % the look-up (Word, 66 % of executions) and
-arithmetic (Excel, 31 %) are done by the tool, so review time roughly halves →
-≈ 75 % of invoice-approval time removed ≈ **10 % of observed back-office processing
-time** from one definition; ≈ 17 % with purchase orders; up to ≈ 30 % if expense
-settlement and inventory follow in phase 2. The first weeks of the audit log will
-replace these estimates with measured hold rates.
+approval is 14 % of observed processing time. Measured: 58 % of captured notes are
+approvals, so that share of cases goes through with zero human time. Assumed: for the
+flagged 42 % the look-up (Word, opened in 66 % of executions) and the arithmetic
+(Excel, 31 %) are done by the tool, and the person only reads the evidence line, so
+review time roughly halves — this is the one number here not measured from the logs.
+Together ≈ 75–80 % of invoice-approval time removed ≈ **10 % of observed back-office
+processing time** from one definition; ≈ 17 % with purchase orders (9 % share); up to
+≈ 30 % if expense settlement (10 %) and inventory (8 %) follow in phase 2. The first
+weeks of the audit log will replace the assumed half with a measured review time and
+the 42 % with a measured hold rate.
 
 ### 3.5 Risks anticipated, the evidence, and the mitigation
 | risk | evidence in the logs | mitigation |
@@ -241,7 +259,7 @@ replace these estimates with measured hold rates.
 | Credentials and SSO | SSO re-login blocks appear mid-session; **passwords typed on the SSO page are recorded in clear text** in `text_input_complete` | Service account for the runner; and a governance finding for the client: mask password fields in the recording agent. |
 | Double submission / re-processing | Workers re-open processed rows (32 "peek" clicks); recorder drops clicks for minutes | Runner submits only rows in 未処理 state and waits for the state change before continuing; idempotent audit keyed by case id. |
 | Same page template, different meaning per portal/department | hr/payroll-items hosts both expense settlement and payroll change; Dataset A uses the same pages for 15 other processes | Definitions are keyed by (portal, page) and check the page title; never by template alone. |
-| Measuring the benefit with the same recorder | 3 of 63 sessions unusable; extension disconnected 172 times | Use the runner's audit log and portal counts as the source of truth, not the desktop recorder. |
+| Measuring the benefit with the same recorder | 3 of 63 sessions unusable; extension disconnected 172 times in A (`scripts/count_extension_events.py`) | Use the runner's audit log and portal counts as the source of truth, not the desktop recorder. |
 | Compressed test timings | README warning; median execution 12–20 s | All estimates are relative shares; re-baseline on production logs before quoting hours. |
 | Change management with no specialists | 4 operators each run 5–7 processes per session | Roll out per page, not per person; the review queue is the only new UI anyone learns. |
 
@@ -254,25 +272,30 @@ for Step 2, ~2 for Step 3 and 1 for the report, on the principle that Step 1 fee
 everything and is the only automatically graded artifact, while the tool only needs to
 be a prototype and the report carries the judgement.
 
-What actually happened (git history and file times, 2026-09-17):
+What actually happened (dates from git history and file times; detail in `WORKLOG.md`):
 
-| when | what | outcome |
+| day | what | outcome |
 |---|---|---|
-| 01:18–02:20 | read the brief and the data by hand; wrote the task-understanding / plan document | data-layout quirks found (split download, hash routes, stale tab URLs, P-prefix ids) |
-| 23:11–23:19 | Phase 0: merge, loader, GT cleaner, sanity check | 3 `events.jsonl` were only in split -002; 117 real chunks; (port, page) ↔ code confirmed |
-| 23:19–23:40 | Phase 1–2: timelines next to GT, boundary statistics, scorer, segmenter v0 → v1 | clean-60 F1@2 s 0.983 → 0.989; three defective sessions identified |
-| 23:40–23:44 | Phase 3–4: Dataset B labelling, `segments.jsonl`, analysis | 691 segments, 13 processes, prioritised list |
-| 23:44–23:55 | Phase 5: mock portal, runner, two definitions, demo, report | end-to-end demo running |
+| 16 Sep | fever; nothing beyond downloading the data | one day lost |
+| 17 Sep, small hours | read the brief and the data by hand; task-understanding / plan document | data-layout quirks found (split download, hash routes, stale tab URLs, P-prefix ids) |
+| 17 Sep, evening | Phase 0: merge, loader, GT cleaner, sanity check | 3 `events.jsonl` were only in split -002; 117 real chunks; (port, page) ↔ code confirmed |
+| 17 Sep, evening | Phase 1–2: timelines next to GT, boundary statistics, scorer, segmenter v0 → v1 | clean-60 F1@2 s 0.983 → 0.989; three defective sessions identified |
+| 17 Sep, night | Phase 3–4: Dataset B labelling, `segments.jsonl`, analysis | 691 segments, 13 processes, prioritised list |
+| 17 Sep, night | Phase 5: mock portal, runner, two definitions, demo, first draft of this report | end-to-end demo running |
+| 18 Sep | cold re-read of the report against the numbers; list of cuts and open checks | YAML/JSON slip, "all 78 sessions" overclaim, impact estimate mixing measured and assumed, §4 placeholder |
+| 19 Sep | second flag policy run against the mock; review-queue duplication bug fixed; report and log finalised | both policies documented in §3.1; demo idempotent |
 
-The work compressed into far less than seven days because the signals turned out to be
-much stronger than the brief implies (three fixed clicks per case, stable DOM ids, the
-page in the hash route), and because an AI pair-programmer (Claude Code) wrote the
+The build itself compressed into one long evening because the signals turned out to
+be much stronger than the brief implies (three fixed clicks per case, stable DOM ids,
+the page in the hash route), and because an AI pair-programmer (Claude Code) wrote the
 exploration scripts while I decided what to measure next — every number above comes
-from running code on the data, not from the model's guesses. The remaining days are
-reserved for the things that cannot be done from the logs: the on-site questions in
-§3.5 (portal selectors, API existence, reference-table ownership, approval authority),
-a headed walkthrough with the client, and a second pass on the 2 % of GT gaps if the
-graders' tolerance turns out to be tight. This section will be updated at submission.
+from running code on the data, not from the model's guesses. Four of the seven days
+were used, one of them lost to illness. The remaining days are deliberately not spent
+on the prototype: what is left cannot be done from the logs — the on-site questions in
+§3.5 (portal selectors, the detail fields, API existence, reference-table ownership,
+whether a hold note routes anywhere), a headed walkthrough with the client, and a
+second pass on the 2 % of GT gaps only if the graders' tolerance turns out to be
+tight.
 
 ## 5. Deliverables map
 

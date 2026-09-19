@@ -15,14 +15,16 @@ automation/
 
 ```
 pip install playwright && python -m playwright install chromium
-python automation/demo.py            # headless
-python automation/demo.py --headed   # watch the browser click through the cases
+python automation/demo.py                        # headless, flagged cases are parked
+python automation/demo.py --headed               # watch the browser click through the cases
+python automation/demo.py --on-flag submit_hold  # flagged cases get the 要確認 note submitted instead
 ```
 
-`demo.py` resets the mock portal to its seed data, runs both definitions, prints the
-portal state afterwards and the review queues. Every decision is written to
-`output/runs/<process>_<timestamp>.jsonl` (fields read, reference row, difference,
-note, action).
+`demo.py` resets the mock portal to its seed data, empties the review queues, runs both
+definitions, prints the portal state afterwards and the review queues. Every decision is
+written to `output/runs/<process>_<timestamp>.jsonl` (fields read, reference row,
+difference, note, action). A case appears on a review queue once, however many runs
+saw it.
 
 To run one definition against a portal yourself:
 
@@ -42,12 +44,14 @@ python automation/case_runner.py process_defs/fin_invoice_approval.json         
 | `preconditions` | cheap guards (e.g. only 年間契約 orders are checked automatically) |
 | `rule` | `compare` left vs right expression with absolute/relative tolerance |
 | `notes` | note templates for approve / flag / missing reference — the same wording the workers use today |
-| `on_flag` | `park` (leave the case untouched, list it for a person) or `submit_hold` (submit the 要確認 note as workers do now) |
+| `on_flag` | what to do with a flagged case: `park` (default; leave the row 未処理 and list it for a person) or `submit_hold` (submit the 要確認 note as workers do now, and list it). `--on-flag` on the command line overrides the definition. |
 
 ## What is deliberately *not* automated
 
 - Any case whose rule fails, whose reference is missing, or whose precondition fails
-  is **parked**, never approved. The review queue is the human's inbox.
+  is **never approved**. Under `park` it stays untouched on the portal; under
+  `submit_hold` it is submitted with the hold note the workers write today. Either way
+  it goes on the review queue, which is the human's inbox.
 - The reference tables are inputs, not outputs: someone owns
   `monthly_fixed_suppliers.csv` (today it is a Word document).
 - Login/SSO is out of scope of the prototype (the mock has none); see the report for

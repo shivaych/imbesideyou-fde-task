@@ -1,7 +1,7 @@
 """One-command demo: start the mock portal (reset to seed), run the case runner for
 both process definitions, print what happened.
 
-Usage:  python automation/demo.py [--headed]
+Usage:  python automation/demo.py [--headed] [--on-flag park|submit_hold]
 """
 from __future__ import annotations
 
@@ -29,13 +29,20 @@ def wait_up(url: str, timeout: float = 15) -> None:
 
 def main() -> None:
     headed = "--headed" in sys.argv
+    on_flag = sys.argv[sys.argv.index("--on-flag") + 1] if "--on-flag" in sys.argv else None
+    for rq in (HERE.parent / "output" / "runs").glob("review_queue_*.csv"):
+        rq.unlink()                      # the portal is re-seeded, so the queues start empty too
     srv = subprocess.Popen([sys.executable, str(HERE / "mock_portal" / "serve.py"), "--port", str(PORT), "--reset"])
     try:
         wait_up(f"http://127.0.0.1:{PORT}/api/cases")
         for name in ("fin_invoice_approval", "fin_purchase_order_mgmt"):
             print("\n" + "=" * 78, flush=True)
             cmd = [sys.executable, str(HERE / "case_runner.py"), f"process_defs/{name}.json",
-                   "--base-url", f"http://127.0.0.1:{PORT}"] + (["--headed"] if headed else [])
+                   "--base-url", f"http://127.0.0.1:{PORT}"]
+            if headed:
+                cmd.append("--headed")
+            if on_flag:
+                cmd += ["--on-flag", on_flag]
             subprocess.run(cmd, check=True)
         state = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/cases").read())
         print("\n" + "=" * 78 + "\nportal state after the run:", flush=True)
