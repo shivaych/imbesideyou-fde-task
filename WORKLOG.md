@@ -136,8 +136,8 @@ F1 at IoU ≥ 0.5, label purity/completeness.
 | v0, lead 4.0 | GT start is 4.6 s before the row click (p10 3.0, p90 5.6) | 0.983 | 0.987 | 0.968 | 0.996 |
 | v1 | + nav fallback anchors, + peek rule, + same-case re-click rule, + L2 OK merge | **0.989** | **0.992** | **0.974** | **0.996** |
 
-All 63 (including the three broken ones below): F1@2s 0.956, F1@5s 0.971, seg-IoU
-0.956, purity 0.993, 15 labels ↔ 15 codes.
+All 63 (including the three broken ones below): F1@2s 0.955, F1@5s 0.971, seg-IoU
+0.957, purity 0.993, 15 labels ↔ 15 codes.
 
 - Three sessions are unusable (`procmine.gt.KNOWN_DEFECTS`). `054901`: the GT file is
   from a different run — the code sequence never aligns at any time shift, and no
