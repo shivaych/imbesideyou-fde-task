@@ -26,7 +26,7 @@ choice, not a limitation — see `REPORT.md` §3.3.
 ## 16 Sep (Tue) — lost day
 
 Brief and the data links arrived. Downloaded the five Google Drive zips (took a while,
-~10 GB) and then did nothing with them. Fever, spent the day in bed. Read the README on
+~10 GB) and then did nothing with them. Fever, spent the day in bed. Read the brief on
 my phone twice and that's it. Annoying start given the whole task is about how you
 spend seven days, but not much to be done about it.
 

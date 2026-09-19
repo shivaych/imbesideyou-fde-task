@@ -138,7 +138,7 @@ Notes and consulted documents reveal the variants (full lists in `output/analysi
 
 ### 2.3 Prioritised automation candidates
 
-Ranking criterion (relative, per README): **time consumed × repetitiveness ÷
+Ranking criterion (relative, as the brief asks): **time consumed × repetitiveness ÷
 implementation risk**, where risk is judged from what the logs show about data access,
 decision branches and governance.
 
@@ -260,7 +260,7 @@ the 42 % with a measured hold rate.
 | Double submission / re-processing | Workers re-open processed rows (32 "peek" clicks); recorder drops clicks for minutes | Runner submits only rows in 未処理 state and waits for the state change before continuing; idempotent audit keyed by case id. |
 | Same page template, different meaning per portal/department | hr/payroll-items hosts both expense settlement and payroll change; Dataset A uses the same pages for 15 other processes | Definitions are keyed by (portal, page) and check the page title; never by template alone. |
 | Measuring the benefit with the same recorder | 3 of 63 sessions unusable; extension disconnected 172 times in A (`scripts/count_extension_events.py`) | Use the runner's audit log and portal counts as the source of truth, not the desktop recorder. |
-| Compressed test timings | README warning; median execution 12–20 s | All estimates are relative shares; re-baseline on production logs before quoting hours. |
+| Compressed test timings | warning in the brief (`TASK_BRIEF.md`); median execution 12–20 s | All estimates are relative shares; re-baseline on production logs before quoting hours. |
 | Change management with no specialists | 4 operators each run 5–7 processes per session | Roll out per page, not per person; the review queue is the only new UI anyone learns. |
 
 ---
